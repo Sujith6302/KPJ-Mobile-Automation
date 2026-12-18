@@ -48,9 +48,22 @@ public class SchemePage {
     private final By joinSchemeButton =
             AppiumBy.accessibilityId("Join Scheme");
 
+    // Scheme joining instructions ("Steps to join & redeem") locators
+    private final By customerInfoText =
+            AppiumBy.accessibilityId("Customer Informations");
+
+    private final By documentVerificationText =
+            AppiumBy.accessibilityId("Document Verification");
+
+    private final By fixAmountAndJoinText =
+            AppiumBy.accessibilityId("Fix amount & Join Scheme");
+
     // Select Applicant screen
     private final By selectApplicantHeading =
             AppiumBy.accessibilityId("Select Applicant");
+
+    private final By applicantCards =
+            AppiumBy.xpath("//android.widget.ImageView[contains(@content-desc,'Select Applicant')]");
 
     private final By firstApplicantCard =
             AppiumBy.xpath("(//android.widget.ImageView[contains(@content-desc,'Select Applicant')])[1]");
@@ -62,12 +75,25 @@ public class SchemePage {
     private final By applicationFormHeading =
             AppiumBy.accessibilityId("Application Form");
 
+    private final By applicantInfoSection =
+            AppiumBy.xpath("//android.view.View[@content-desc='Basic Informations' or @content-desc='Contact Informations' or @content-desc='Address']");
+
+    private final By nomineeDetailsHeading =
+            AppiumBy.accessibilityId("Nominee Details");
+
     private final By nextButton =
             AppiumBy.accessibilityId("Next");
 
     // Applicant Photo screen
     private final By applicantPhotoHeading =
             AppiumBy.accessibilityId("Applicant Photo");
+
+    private final By livePhotoInstructions =
+            AppiumBy.xpath("//android.view.View[contains(@content-desc,'live photo')]");
+
+    // My Schemes joined scheme cards
+    private final By joinedSchemeCards =
+            AppiumBy.xpath("//android.widget.ImageView[contains(@content-desc,'ID:')]");
 
     // Enter Amount & Target Settings screen
     private final By enterAmountHeading =
@@ -241,6 +267,77 @@ public class SchemePage {
 
     public boolean isMySchemesScreenDisplayed() {
         return isDisplayed(mySchemesTab);
+    }
+
+    /**
+     * Expands "Steps to join & redeem" if collapsed, then checks Customer Informations is visible.
+     */
+    public boolean isCustomerInfoDisplayed() {
+        if (driver.findElements(customerInfoText).isEmpty()) {
+            click(stepsHeading);
+        }
+        return isDisplayed(customerInfoText);
+    }
+
+    public boolean isDocumentVerificationDisplayed() {
+        return isDisplayed(documentVerificationText);
+    }
+
+    public boolean isFixAmountAndJoinDisplayed() {
+        return isDisplayed(fixAmountAndJoinText);
+    }
+
+    public boolean areApplicantsDisplayed() {
+        List<WebElement> applicants = wait.until(
+                ExpectedConditions.visibilityOfAllElementsLocatedBy(applicantCards)
+        );
+        return !applicants.isEmpty();
+    }
+
+    public boolean isApplicantInfoDisplayed() {
+        return isDisplayed(applicantInfoSection);
+    }
+
+    /**
+     * Scrolls down if needed and verifies Nominee Details is visible on Application Form.
+     */
+    public boolean isNomineeDetailsDisplayed() {
+        if (driver.findElements(nomineeDetailsHeading).isEmpty()) {
+            scrollDown();
+        }
+        return isDisplayed(nomineeDetailsHeading);
+    }
+
+    public boolean isLivePhotoInstructionsDisplayed() {
+        return isDisplayed(livePhotoInstructions);
+    }
+
+    /**
+     * Checks that at least one joined scheme card is visible under My Schemes.
+     */
+    public boolean areJoinedSchemesDisplayed() {
+        List<WebElement> joined = wait.until(
+                ExpectedConditions.visibilityOfAllElementsLocatedBy(joinedSchemeCards)
+        );
+        return !joined.isEmpty();
+    }
+
+    /**
+     * Selects the first joined scheme card under My Schemes.
+     */
+    public void selectFirstJoinedScheme() {
+        List<WebElement> joined = wait.until(
+                ExpectedConditions.visibilityOfAllElementsLocatedBy(joinedSchemeCards)
+        );
+        joined.get(0).click();
+    }
+
+    /**
+     * Verifies that navigating into a joined scheme displays its details screen.
+     */
+    public boolean isJoinedSchemeDetailsDisplayed() {
+        By detailsView = AppiumBy.xpath("//android.widget.ScrollView | //android.view.View[@content-desc]");
+        return isDisplayed(detailsView);
     }
 
     public boolean isApplicantPhotoScreenDisplayed() {

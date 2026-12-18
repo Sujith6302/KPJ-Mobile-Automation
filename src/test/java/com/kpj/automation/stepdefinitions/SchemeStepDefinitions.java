@@ -219,4 +219,117 @@ public class SchemeStepDefinitions {
     public void swipeToPay() {
         getSchemePage().swipeToPay();
     }
+
+    // --- Scheme Joining & Applicant Flow ---
+
+    @When("the user selects a scheme")
+    public void selectDefaultScheme() {
+        // Select the first scheme card (Gold Flexible Monthly)
+        getSchemePage().selectSchemeByIndex(1);
+    }
+
+    @Then("the Steps to Join and Redeem screen should be displayed")
+    public void verifyStepsToJoinAndRedeemScreen() {
+        assertTrue(
+                getSchemePage().isSchemeDetailsDisplayed(),
+                "Steps to Join and Redeem screen was not displayed"
+        );
+    }
+
+    @Then("Customer Informations should be displayed")
+    public void verifyCustomerInformations() {
+        assertTrue(
+                getSchemePage().isCustomerInfoDisplayed(),
+                "Customer Informations was not displayed"
+        );
+    }
+
+    @Then("Document Verification should be displayed")
+    public void verifyDocumentVerification() {
+        assertTrue(
+                getSchemePage().isDocumentVerificationDisplayed(),
+                "Document Verification was not displayed"
+        );
+    }
+
+    @Then("Fix Amount and Join Scheme should be displayed")
+    public void verifyFixAmountAndJoinScheme() {
+        assertTrue(
+                getSchemePage().isFixAmountAndJoinDisplayed(),
+                "Fix amount & Join Scheme was not displayed"
+        );
+    }
+
+    @Then("the available applicants should be displayed")
+    public void verifyAvailableApplicantsDisplayed() {
+        assertTrue(
+                getSchemePage().areApplicantsDisplayed(),
+                "Available applicants were not displayed"
+        );
+    }
+
+    @When("the user selects an applicant")
+    public void selectAnApplicant() {
+        getSchemePage().selectFirstApplicant();
+    }
+
+    @Then("the applicant information should be displayed")
+    public void verifyApplicantInfoDisplayed() {
+        assertTrue(
+                getSchemePage().isApplicantInfoDisplayed(),
+                "Applicant information was not displayed"
+        );
+    }
+
+    @Then("the nominee details should be displayed")
+    public void verifyNomineeDetailsDisplayed() {
+        assertTrue(
+                getSchemePage().isNomineeDetailsDisplayed(),
+                "Nominee details were not displayed"
+        );
+    }
+
+    @When("the user completes the application form")
+    public void completeApplicationForm() {
+        selectDefaultScheme();
+        clickJoinScheme();
+        selectAnApplicant();
+        verifyApplicationFormScreen();
+    }
+
+    @When("the user clicks Next")
+    public void clickNext() {
+        getSchemePage().clickNext();
+    }
+
+    @Then("the live photo verification instructions should be displayed")
+    public void verifyLivePhotoInstructionsDisplayed() {
+        assertTrue(
+                getSchemePage().isLivePhotoInstructionsDisplayed(),
+                "Live photo verification instructions were not displayed"
+        );
+    }
+
+    // --- My Schemes ---
+
+    @Then("the joined schemes should be displayed")
+    public void verifyJoinedSchemesDisplayed() {
+        assertTrue(
+                getSchemePage().areJoinedSchemesDisplayed(),
+                "Joined schemes were not displayed under My Schemes"
+        );
+    }
+
+    @When("the user selects an already joined scheme")
+    public void selectAlreadyJoinedScheme() {
+        getSchemePage().selectFirstJoinedScheme();
+    }
+
+    @Then("the joined scheme details should be displayed")
+    public void verifyJoinedSchemeDetailsDisplayed() {
+        assertTrue(
+                getSchemePage().isJoinedSchemeDetailsDisplayed(),
+                "Joined scheme details were not displayed"
+        );
+    }
 }
