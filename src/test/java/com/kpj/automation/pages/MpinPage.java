@@ -3,23 +3,14 @@ package com.kpj.automation.pages;
 import com.kpj.automation.utils.ConfigReader;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
-import io.appium.java_client.android.AndroidDriver;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.PointerInput;
-import org.openqa.selenium.interactions.Sequence;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
-import java.util.Collections;
 import java.util.List;
 
-public class MpinPage {
-
-    private final AppiumDriver driver;
-    private final WebDriverWait wait;
+public class MpinPage extends BasePage {
 
     // Flutter UI Locators for the M-PIN screen
     private final By mpinHeading =
@@ -38,29 +29,15 @@ public class MpinPage {
             AppiumBy.accessibilityId("Next");
 
     public MpinPage(AppiumDriver driver) {
-        this.driver = driver;
-        long timeoutSeconds = Long.parseLong(
-                ConfigReader.getProperty("explicit.wait").trim()
-        );
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(timeoutSeconds));
+        super(driver);
     }
 
-    /**
-     * Checks whether the M-PIN login screen is visible.
-     */
     public boolean isMpinScreenDisplayed() {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(mpinHeading)
-        ).isDisplayed();
+        return isDisplayed(mpinHeading);
     }
 
-    /**
-     * Enters the M-PIN into the M-PIN input field.
-     */
     public void enterMpin(String mpin) {
-        WebElement field = wait.until(
-                ExpectedConditions.elementToBeClickable(mpinField)
-        );
+        WebElement field = waitUtils.waitForClickable(mpinField);
         field.click();
         field.clear();
         field.sendKeys(mpin);
@@ -73,16 +50,10 @@ public class MpinPage {
         // Auto-submitted on M-PIN entry; no Submit button on this screen
     }
 
-    /**
-     * Enters an invalid M-PIN using the M-PIN input helper.
-     */
     public void enterInvalidMpin(String mpin) {
         enterMpin(mpin);
     }
 
-    /**
-     * Checks that an invalid M-PIN message (or the M-PIN screen prompt) is visible.
-     */
     public boolean isInvalidMpinErrorDisplayed() {
         By mpinErrorOrPrompt = AppiumBy.xpath(
                 "//android.view.View[contains(@content-desc,'Invalid')"
@@ -90,9 +61,7 @@ public class MpinPage {
                         + " or contains(@content-desc,'incorrect')"
                         + " or contains(@content-desc,'Login with your M-PIN')]"
         );
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(mpinErrorOrPrompt)
-        ).isDisplayed();
+        return isDisplayed(mpinErrorOrPrompt);
     }
 
     /**
@@ -100,14 +69,10 @@ public class MpinPage {
      * Falls back to tapping right/left edges if the screen does not navigate.
      */
     public void clickForgotMpin() {
-        WebElement link = wait.until(
-                ExpectedConditions.elementToBeClickable(forgotMpinButton)
-        );
-        // Capture bounds before clicking in case navigation makes the element stale
+        WebElement link = waitUtils.waitForClickable(forgotMpinButton);
         Rectangle rect = link.getRect();
         link.click();
 
-        // If Forgot M-PIN? is still on screen after 2s, try right/left edges
         if (!waitBrieflyForElement(forgotMpinHeading, 2) && isElementPresentNow(forgotMpinButton)) {
             int y = rect.getY() + rect.getHeight() / 2;
             tapAt(rect.getX() + (int) (rect.getWidth() * 0.85), y);
@@ -120,8 +85,7 @@ public class MpinPage {
 
     private boolean waitBrieflyForElement(By locator, long timeoutSeconds) {
         try {
-            new WebDriverWait(driver, Duration.ofSeconds(timeoutSeconds))
-                    .until(ExpectedConditions.visibilityOfElementLocated(locator));
+            waitUtils.waitForVisibility(locator, timeoutSeconds);
             return true;
         } catch (Exception e) {
             return false;
@@ -140,31 +104,12 @@ public class MpinPage {
         }
     }
 
-    private void tapAt(int x, int y) {
-        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
-        Sequence tap = new Sequence(finger, 1)
-                .addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), x, y))
-                .addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()))
-                .addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
-        driver.perform(Collections.singletonList(tap));
-    }
-
-    /**
-     * Checks whether the "Forgot M-PIN" screen is visible.
-     */
     public boolean isForgotMpinScreenDisplayed() {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(forgotMpinHeading)
-        ).isDisplayed();
+        return isDisplayed(forgotMpinHeading);
     }
 
-    /**
-     * Enters the New PIN (first EditText on the Forgot M-PIN screen).
-     */
     public void enterNewPin(String newPin) {
-        List<WebElement> fields = wait.until(
-                ExpectedConditions.numberOfElementsToBeMoreThan(mpinField, 1)
-        );
+        List<WebElement> fields = waitUtils.waitForMoreThanOne(mpinField);
         WebElement newPinField = fields.get(0);
         newPinField.click();
         newPinField.clear();
@@ -172,13 +117,8 @@ public class MpinPage {
         hideKeyboardSafely();
     }
 
-    /**
-     * Enters the Confirm PIN (second EditText on the Forgot M-PIN screen).
-     */
     public void enterConfirmPin(String confirmPin) {
-        List<WebElement> fields = wait.until(
-                ExpectedConditions.numberOfElementsToBeMoreThan(mpinField, 1)
-        );
+        List<WebElement> fields = waitUtils.waitForMoreThanOne(mpinField);
         WebElement confirmPinField = fields.get(1);
         confirmPinField.click();
         confirmPinField.clear();
@@ -186,22 +126,7 @@ public class MpinPage {
         hideKeyboardSafely();
     }
 
-    /**
-     * Clicks the "Next" button on the Forgot M-PIN screen.
-     */
     public void clickNextButton() {
-        wait.until(
-                ExpectedConditions.elementToBeClickable(nextButton)
-        ).click();
-    }
-
-    private void hideKeyboardSafely() {
-        try {
-            if (driver instanceof AndroidDriver androidDriver) {
-                androidDriver.hideKeyboard();
-            }
-        } catch (Exception ignored) {
-            // Keyboard is already closed
-        }
+        click(nextButton);
     }
 }

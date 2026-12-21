@@ -5,6 +5,7 @@ import com.kpj.automation.driver.DriverFactory;
 import com.kpj.automation.pages.HomePage;
 import com.kpj.automation.pages.LoginPage;
 import com.kpj.automation.pages.MpinPage;
+import com.kpj.automation.utils.ConfigReader;
 import io.cucumber.java.en.*;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,7 +43,7 @@ public class LoginStepDefinitions {
 
     @When("the user enters the registered mobile number")
     public void enterMobileNumber() {
-        loginPage.enterMobileNumber("6382141342");
+        loginPage.enterMobileNumber(ConfigReader.getTestData("valid.mobile"));
     }
 
     @When("the user clicks the Get OTP button")
@@ -60,8 +61,7 @@ public class LoginStepDefinitions {
 
     @When("the user enters the valid OTP")
     public void enterOtp() {
-        // Use the valid OTP supplied by your authorized test environment.
-        loginPage.enterOtp("000000");
+        loginPage.enterOtp(ConfigReader.getTestData("valid.otp"));
     }
 
     @When("the user clicks the OTP Submit button")
@@ -84,8 +84,7 @@ public class LoginStepDefinitions {
 
     @When("the user enters the MPIN")
     public void enterMpin() {
-        // Use the valid M-PIN for your authorized test account
-        mpinPage.enterMpin("0000");
+        mpinPage.enterMpin(ConfigReader.getTestData("valid.mpin"));
     }
 
     @When("the user confirms the MPIN")
@@ -102,7 +101,7 @@ public class LoginStepDefinitions {
     }
     @When("the user enters an invalid mobile number")
     public void enterInvalidMobileNumber() {
-        loginPage.enterInvalidMobileNumber("987654321");
+        loginPage.enterInvalidMobileNumber(ConfigReader.getTestData("invalid.mobile"));
     }
 
     @Then("the invalid mobile number error message should be displayed")
@@ -115,7 +114,7 @@ public class LoginStepDefinitions {
 
     @When("the user enters an invalid OTP")
     public void enterInvalidOtp() {
-        loginPage.enterInvalidOtp("111111");
+        loginPage.enterInvalidOtp(ConfigReader.getTestData("invalid.otp"));
     }
 
     @Then("the invalid OTP error message should be displayed")
@@ -128,7 +127,7 @@ public class LoginStepDefinitions {
 
     @When("the user enters an invalid MPIN")
     public void enterInvalidMpin() {
-        mpinPage.enterInvalidMpin("9999");
+        mpinPage.enterInvalidMpin(ConfigReader.getTestData("invalid.mpin"));
     }
 
     @Then("the invalid MPIN error message should be displayed")
@@ -154,12 +153,12 @@ public class LoginStepDefinitions {
 
     @When("the user enters the new M-PIN")
     public void enterNewMpin() {
-        mpinPage.enterNewPin("0000");
+        mpinPage.enterNewPin(ConfigReader.getTestData("new.mpin"));
     }
 
     @When("the user confirms the new M-PIN")
     public void confirmNewMpin() {
-        mpinPage.enterConfirmPin("0000");
+        mpinPage.enterConfirmPin(ConfigReader.getTestData("new.mpin"));
     }
 
     @When("the user clicks the Next button")

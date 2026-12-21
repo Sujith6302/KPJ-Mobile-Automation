@@ -104,6 +104,12 @@ public class DriverFactory {
                 driver = new AndroidDriver(url, options);
                 applyImplicitWait();
 
+                // Prevent UiAutomator2 from hanging on live camera / Flutter animations
+                try {
+                    ((AndroidDriver) driver).setSetting("waitForIdleTimeout", 50);
+                } catch (Exception ignored) {
+                }
+
                 System.out.println(
                         "Android Driver initialized successfully"
                 );

@@ -2,6 +2,7 @@ package com.kpj.automation.stepdefinitions;
 
 import com.kpj.automation.driver.DriverFactory;
 import com.kpj.automation.pages.SchemePage;
+import com.kpj.automation.utils.ConfigReader;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
@@ -291,9 +292,11 @@ public class SchemeStepDefinitions {
 
     @When("the user completes the application form")
     public void completeApplicationForm() {
-        selectDefaultScheme();
-        clickJoinScheme();
-        selectAnApplicant();
+        if (!getSchemePage().isApplicationFormCurrentlyOpen()) {
+            selectDefaultScheme();
+            clickJoinScheme();
+            selectAnApplicant();
+        }
         verifyApplicationFormScreen();
     }
 
@@ -331,5 +334,176 @@ public class SchemeStepDefinitions {
                 getSchemePage().isJoinedSchemeDetailsDisplayed(),
                 "Joined scheme details were not displayed"
         );
+    }
+
+    // --- Add New Applicant Flow ---
+
+    @When("the user proceeds to Select Applicant")
+    public void proceedToSelectApplicant() {
+        verifySelectApplicantScreen();
+    }
+
+    @When("the user clicks Add New Applicant")
+    public void clickAddNewApplicant() {
+        getSchemePage().clickAddNewApplicant();
+    }
+
+    @When("the user enters the new applicant details")
+    public void enterNewApplicantDetails() {
+        getSchemePage().enterNewApplicantDetails(
+                ConfigReader.getTestData("applicant.name")
+        );
+    }
+
+    @When("the user enters the contact information")
+    public void enterContactInformation() {
+        getSchemePage().enterContactInformation(
+                ConfigReader.getTestData("applicant.mobile")
+        );
+    }
+
+    @When("the user enters the address details")
+    public void enterAddressDetails() {
+        getSchemePage().enterAddressDetails(
+                ConfigReader.getTestData("applicant.address")
+        );
+    }
+
+    @When("the user enters the KYC information")
+    public void enterKycInformation() {
+        getSchemePage().enterKycInformation(
+                ConfigReader.getTestData("applicant.aadhaar")
+        );
+    }
+
+    @When("the user enters the nominee details")
+    public void enterNomineeDetails() {
+        getSchemePage().enterNomineeDetails(
+                ConfigReader.getTestData("applicant.nominee")
+        );
+    }
+
+    @When("the user clicks Next on the application form")
+    public void clickNextOnApplicationForm() {
+        getSchemePage().clickNext();
+    }
+
+    // --- Flexible Payment Flow ---
+
+    @When("the user selects a Gold Flexible Monthly scheme")
+    public void selectAGoldFlexibleMonthlyScheme() {
+        selectGoldFlexibleMonthly();
+    }
+
+    @When("the user completes the authorized live photo verification")
+    public void completeAuthorizedLivePhotoVerification() {
+        assertTrue(
+                getSchemePage().captureLivePhotoWhenFaceOk(),
+                "Live photo verification (Face OK) was not completed"
+        );
+    }
+
+    @When("the user clicks Next on the applicant photo screen")
+    public void clickNextOnApplicantPhotoScreen() {
+        getSchemePage().clickNextOnApplicantPhoto();
+    }
+
+    @When("the user enters a valid scheme amount")
+    public void enterValidSchemeAmount() {
+        getSchemePage().enterAmount(
+                ConfigReader.getTestData("flexible.amount")
+        );
+    }
+
+    @When("the user configures the optional target")
+    public void configureOptionalTarget() {
+        getSchemePage().clickSetTarget();
+        assertTrue(
+                getSchemePage().isTargetWeightPopupDisplayed(),
+                "Set Target popup was not displayed"
+        );
+        getSchemePage().enterTargetWeight(
+                ConfigReader.getTestData("flexible.target.grams")
+        );
+        getSchemePage().clickSetTargetConfirm();
+    }
+
+    @When("the user accepts the Terms and Conditions")
+    public void acceptTermsAndConditionsStep() {
+        getSchemePage().acceptTermsAndConditions();
+    }
+
+    @Then("the Swipe To Pay option should be displayed")
+    public void verifySwipeToPayDisplayed() {
+        assertTrue(
+                getSchemePage().isSwipeToPayDisplayed(),
+                "Swipe To Pay option was not displayed"
+        );
+    }
+
+    // --- One-Time Payment Flow ---
+
+    @When("the user selects a Gold One-Time Payment scheme")
+    public void selectAGoldOneTimePaymentScheme() {
+        selectGoldOneTimePayment();
+    }
+
+    @When("the user proceeds from the one-time scheme intro screen")
+    public void proceedFromOneTimeIntro() {
+        getSchemePage().proceedFromOneTimeIntro();
+    }
+
+    @Then("the Set Amount screen should be displayed")
+    public void verifySetAmountScreen() {
+        assertTrue(
+                getSchemePage().isSetAmountScreenDisplayed(),
+                "Set Amount screen was not displayed"
+        );
+    }
+
+    @When("the user enters a valid one-time scheme amount")
+    public void enterValidOneTimeSchemeAmount() {
+        getSchemePage().enterAmount(
+                ConfigReader.getTestData("onetime.amount")
+        );
+    }
+
+    // --- Fixed Monthly Payment Flow ---
+
+    @When("the user selects a Gold Fixed Monthly scheme")
+    public void selectAGoldFixedMonthlyScheme() {
+        selectGoldFixedMonthly();
+    }
+
+    @Then("the payment amount screen should be displayed")
+    public void verifyPaymentAmountScreen() {
+        assertTrue(
+                getSchemePage().isPaymentAmountScreenDisplayed(),
+                "Payment amount screen was not displayed"
+        );
+    }
+
+    @When("the user enters a valid fixed monthly scheme amount")
+    public void enterValidFixedMonthlyAmount() {
+        getSchemePage().enterAmount(
+                ConfigReader.getTestData("fixed.amount")
+        );
+    }
+
+    // --- Silver Scheme Selection Wrappers ---
+
+    @When("the user selects a Silver Flexible Monthly scheme")
+    public void selectASilverFlexibleMonthlyScheme() {
+        selectSilverFlexibleMonthly();
+    }
+
+    @When("the user selects a Silver One-Time Payment scheme")
+    public void selectASilverOneTimePaymentScheme() {
+        selectSilverOneTimePayment();
+    }
+
+    @When("the user selects a Silver Fixed Monthly scheme")
+    public void selectASilverFixedMonthlyScheme() {
+        selectSilverFixedMonthly();
     }
 }

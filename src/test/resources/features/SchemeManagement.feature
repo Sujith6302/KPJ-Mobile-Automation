@@ -85,6 +85,111 @@ Feature: KPJ Mobile Application - Scheme Management
     Then the Applicant Photo screen should be displayed
     And the live photo verification instructions should be displayed
 
+  @AddNewApplicant
+  Scenario: Verify scheme joining with a new applicant
+    When the user selects a scheme
+    And the user clicks the Join Scheme button
+    And the user proceeds to Select Applicant
+    And the user clicks Add New Applicant
+    Then the Application Form screen should be displayed
+    When the user enters the new applicant details
+    And the user enters the contact information
+    And the user enters the address details
+    And the user enters the KYC information
+    And the user enters the nominee details
+    And the user clicks Next on the application form
+    Then the Applicant Photo screen should be displayed
+
+  @FlexiblePayment
+  Scenario: Verify flexible monthly scheme payment process
+    When the user selects a Gold Flexible Monthly scheme
+    And the user clicks the Join Scheme button
+    And the user selects an applicant
+    And the user completes the application form
+    And the user clicks Next on the application form
+    Then the Applicant Photo screen should be displayed
+    When the user completes the authorized live photo verification
+    And the user clicks Next on the applicant photo screen
+    Then the Enter Amount screen should be displayed
+    When the user enters a valid scheme amount
+    And the user configures the optional target
+    And the user accepts the Terms and Conditions
+    Then the Swipe To Pay option should be displayed
+
+  @OneTimePayment
+  Scenario: Verify one-time payment scheme process
+    When the user selects a Gold One-Time Payment scheme
+    And the user proceeds from the one-time scheme intro screen
+    And the user selects an applicant
+    And the user completes the application form
+    And the user clicks Next on the application form
+    Then the Applicant Photo screen should be displayed
+    When the user completes the authorized live photo verification
+    And the user clicks Next on the applicant photo screen
+    Then the Set Amount screen should be displayed
+    When the user enters a valid one-time scheme amount
+    Then the Swipe To Pay option should be displayed
+
+  @FixedPayment
+  Scenario: Verify fixed monthly scheme payment process
+    When the user selects a Gold Fixed Monthly scheme
+    And the user clicks the Join Scheme button
+    And the user selects an applicant
+    And the user completes the application form
+    And the user clicks Next on the application form
+    Then the Applicant Photo screen should be displayed
+    When the user completes the authorized live photo verification
+    And the user clicks Next on the applicant photo screen
+    Then the payment amount screen should be displayed
+    When the user enters a valid fixed monthly scheme amount
+    And the user accepts the Terms and Conditions
+    Then the Swipe To Pay option should be displayed
+
+  @SilverFlexiblePayment
+  Scenario: Verify silver flexible monthly scheme payment process
+    When the user selects a Silver Flexible Monthly scheme
+    And the user clicks the Join Scheme button
+    And the user selects an applicant
+    And the user completes the application form
+    And the user clicks Next on the application form
+    Then the Applicant Photo screen should be displayed
+    When the user completes the authorized live photo verification
+    And the user clicks Next on the applicant photo screen
+    Then the Enter Amount screen should be displayed
+    When the user enters a valid scheme amount
+    And the user configures the optional target
+    And the user accepts the Terms and Conditions
+    Then the Swipe To Pay option should be displayed
+
+  @SilverOneTimePayment
+  Scenario: Verify silver one-time payment scheme process
+    When the user selects a Silver One-Time Payment scheme
+    And the user proceeds from the one-time scheme intro screen
+    And the user selects an applicant
+    And the user completes the application form
+    And the user clicks Next on the application form
+    Then the Applicant Photo screen should be displayed
+    When the user completes the authorized live photo verification
+    And the user clicks Next on the applicant photo screen
+    Then the Set Amount screen should be displayed
+    When the user enters a valid one-time scheme amount
+    Then the Swipe To Pay option should be displayed
+
+  @SilverFixedPayment
+  Scenario: Verify silver fixed monthly scheme payment process
+    When the user selects a Silver Fixed Monthly scheme
+    And the user clicks the Join Scheme button
+    And the user selects an applicant
+    And the user completes the application form
+    And the user clicks Next on the application form
+    Then the Applicant Photo screen should be displayed
+    When the user completes the authorized live photo verification
+    And the user clicks Next on the applicant photo screen
+    Then the payment amount screen should be displayed
+    When the user enters a valid fixed monthly scheme amount
+    And the user accepts the Terms and Conditions
+    Then the Swipe To Pay option should be displayed
+
   # My Schemes
 
   @MySchemes

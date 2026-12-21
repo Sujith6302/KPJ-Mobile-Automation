@@ -8,17 +8,12 @@ import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
 
-public class SchemePage {
-
-    private final AppiumDriver driver;
-    private final WebDriverWait wait;
+public class SchemePage extends BasePage {
 
     // Bottom navigation & Schemes screen
     private final By schemesTab =
@@ -75,6 +70,15 @@ public class SchemePage {
     private final By applicationFormHeading =
             AppiumBy.accessibilityId("Application Form");
 
+    private final By formEditTexts =
+            AppiumBy.className("android.widget.EditText");
+
+    private final By addressSection =
+            AppiumBy.accessibilityId("Address");
+
+    private final By kycSection =
+            AppiumBy.accessibilityId("KYC Verification");
+
     private final By applicantInfoSection =
             AppiumBy.xpath("//android.view.View[@content-desc='Basic Informations' or @content-desc='Contact Informations' or @content-desc='Address']");
 
@@ -91,6 +95,9 @@ public class SchemePage {
     private final By livePhotoInstructions =
             AppiumBy.xpath("//android.view.View[contains(@content-desc,'live photo')]");
 
+    private final By faceOkIndicator =
+            AppiumBy.accessibilityId("Face OK");
+
     // My Schemes joined scheme cards
     private final By joinedSchemeCards =
             AppiumBy.xpath("//android.widget.ImageView[contains(@content-desc,'ID:')]");
@@ -98,6 +105,12 @@ public class SchemePage {
     // Enter Amount & Target Settings screen
     private final By enterAmountHeading =
             AppiumBy.accessibilityId("Enter Amount");
+
+    private final By setAmountHeading =
+            AppiumBy.accessibilityId("Set Amount");
+
+    private final By paymentAmountScreen =
+            AppiumBy.xpath("//android.view.View[@content-desc='Enter Amount' or @content-desc='Set Amount']");
 
     private final By amountField =
             AppiumBy.className("android.widget.EditText");
@@ -118,23 +131,7 @@ public class SchemePage {
             AppiumBy.accessibilityId("Swipe To Pay");
 
     public SchemePage(AppiumDriver driver) {
-        this.driver = driver;
-        long timeoutSeconds = Long.parseLong(
-                ConfigReader.getProperty("explicit.wait").trim()
-        );
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(timeoutSeconds));
-    }
-
-    private void click(By locator) {
-        wait.until(
-                ExpectedConditions.elementToBeClickable(locator)
-        ).click();
-    }
-
-    private boolean isDisplayed(By locator) {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(locator)
-        ).isDisplayed();
+        super(driver);
     }
 
     public void openSchemesTab() {
@@ -145,23 +142,12 @@ public class SchemePage {
         return isDisplayed(schemesHeading);
     }
 
-    /**
-     * Checks that at least one scheme card is rendered inside the Schemes ScrollView.
-     */
     public boolean areSchemeCardsDisplayed() {
-        List<WebElement> cards = wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(schemeCards)
-        );
-        return !cards.isEmpty();
+        return !waitUtils.waitForAllVisible(schemeCards).isEmpty();
     }
 
-    /**
-     * Checks that all six scheme options are available (scrolling down if needed).
-     */
     public boolean areSixSchemesDisplayed() {
-        List<WebElement> cards = wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(schemeCards)
-        );
+        List<WebElement> cards = waitUtils.waitForAllVisible(schemeCards);
         if (cards.size() < 6) {
             scrollDown();
             cards = driver.findElements(schemeCards);
@@ -173,26 +159,18 @@ public class SchemePage {
      * Opens a scheme card by 1-based index (scrolls down for cards 5-6 since Flutter recycles off-screen cards).
      */
     public void selectSchemeByIndex(int cardIndex) {
-        List<WebElement> cards = wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(schemeCards)
-        );
+        List<WebElement> cards = waitUtils.waitForAllVisible(schemeCards);
         if (cardIndex <= cards.size()) {
             cards.get(cardIndex - 1).click();
             return;
         }
 
-        // Scroll down to reveal lower cards when Flutter only renders 4 visible cards at a time
         scrollDown();
-        cards = wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(schemeCards)
-        );
+        cards = waitUtils.waitForAllVisible(schemeCards);
         int scrolledIndex = Math.min(cards.size() - 1, Math.max(0, cardIndex - 3));
         cards.get(scrolledIndex).click();
     }
 
-    /**
-     * Checks whether any visible element on the scheme details screen contains the given text.
-     */
     public boolean isSchemeDetailTextDisplayed(String expectedText) {
         By textLocator = AppiumBy.xpath(
                 "//*[contains(@content-desc,'" + expectedText + "') or contains(@text,'" + expectedText + "')]"
@@ -220,9 +198,6 @@ public class SchemePage {
         return isDisplayed(selectApplicantHeading);
     }
 
-    /**
-     * Selects the first existing applicant on the Select Applicant screen.
-     */
     public void selectFirstApplicant() {
         click(firstApplicantCard);
     }
@@ -231,34 +206,97 @@ public class SchemePage {
         click(addNewApplicantButton);
     }
 
+    /**
+     * Enters the applicant name into the first EditText under Basic Informations.
+     */
+    public void enterNewApplicantDetails(String fullName) {
+        List<WebElement> fields = waitUtils.waitForAllVisible(formEditTexts);
+        typeIntoElement(fields.get(0), fullName);
+    }
+
+    /**
+     * Enters contact mobile numbers into the EditText fields under Contact Informations.
+     */
+    public void enterContactInformation(String mobile) {
+        List<WebElement> fields = waitUtils.waitForAllVisible(formEditTexts);
+        for (int i = 1; i < Math.min(fields.size(), 4); i++) {
+            typeIntoElement(fields.get(i), mobile);
+        }
+    }
+
+    /**
+     * Scrolls to Address if needed and enters address details.
+     */
+    public void enterAddressDetails(String address) {
+        if (driver.findElements(addressSection).isEmpty()) {
+            scrollDown();
+        }
+        List<WebElement> fields = waitUtils.waitForAllVisible(formEditTexts);
+        // Address fields follow Contact Informations (indices 4 and 5 when all are visible)
+        int startIndex = Math.max(0, fields.size() - 3);
+        int endIndex = Math.min(fields.size(), startIndex + 2);
+        for (int i = startIndex; i < endIndex; i++) {
+            typeIntoElement(fields.get(i), address);
+        }
+    }
+
+    /**
+     * Scrolls to KYC Verification if needed and enters the Aadhaar number in the field right below it.
+     */
+    public void enterKycInformation(String aadhaar) {
+        if (driver.findElements(kycSection).isEmpty()) {
+            scrollDown();
+        }
+        typeIntoElement(findFirstFieldBelow(kycSection), aadhaar);
+    }
+
+    /**
+     * Scrolls to Nominee Details if needed and enters the nominee name in the field right below it.
+     */
+    public void enterNomineeDetails(String nomineeName) {
+        if (driver.findElements(nomineeDetailsHeading).isEmpty()) {
+            scrollDown();
+        }
+        typeIntoElement(findFirstFieldBelow(nomineeDetailsHeading), nomineeName);
+    }
+
+    /**
+     * Finds the first EditText positioned vertically below the given section heading.
+     */
+    private WebElement findFirstFieldBelow(By sectionHeading) {
+        int sectionY = waitUtils.waitForVisibility(sectionHeading).getRect().getY();
+        List<WebElement> fields = waitUtils.waitForAllVisible(formEditTexts);
+        for (WebElement field : fields) {
+            if (field.getRect().getY() > sectionY) {
+                return field;
+            }
+        }
+        throw new IllegalStateException("No EditText found below section: " + sectionHeading);
+    }
+
+    private void typeIntoElement(WebElement element, String text) {
+        element.click();
+        element.clear();
+        element.sendKeys(text);
+        hideKeyboardSafely();
+    }
+
     public boolean isApplicationFormDisplayed() {
         return isDisplayed(applicationFormHeading);
     }
 
+    /**
+     * Checks immediately (without waiting) if the Application Form is already open.
+     */
+    public boolean isApplicationFormCurrentlyOpen() {
+        return !driver.findElements(applicationFormHeading).isEmpty();
+    }
+
     public void clickNext() {
-        // Scroll down if Next is below the fold on Application Form
         if (driver.findElements(nextButton).isEmpty()) {
             scrollDown();
         }
         click(nextButton);
-    }
-
-    /**
-     * Scrolls down the current screen using a vertical touch swipe.
-     */
-    private void scrollDown() {
-        var size = driver.manage().window().getSize();
-        int centerX = size.getWidth() / 2;
-        int startY = (int) (size.getHeight() * 0.80);
-        int endY = (int) (size.getHeight() * 0.25);
-
-        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
-        Sequence swipe = new Sequence(finger, 1)
-                .addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), centerX, startY))
-                .addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()))
-                .addAction(finger.createPointerMove(Duration.ofMillis(500), PointerInput.Origin.viewport(), centerX, endY))
-                .addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
-        driver.perform(Collections.singletonList(swipe));
     }
 
     public void openMySchemesTab() {
@@ -288,19 +326,13 @@ public class SchemePage {
     }
 
     public boolean areApplicantsDisplayed() {
-        List<WebElement> applicants = wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(applicantCards)
-        );
-        return !applicants.isEmpty();
+        return !waitUtils.waitForAllVisible(applicantCards).isEmpty();
     }
 
     public boolean isApplicantInfoDisplayed() {
         return isDisplayed(applicantInfoSection);
     }
 
-    /**
-     * Scrolls down if needed and verifies Nominee Details is visible on Application Form.
-     */
     public boolean isNomineeDetailsDisplayed() {
         if (driver.findElements(nomineeDetailsHeading).isEmpty()) {
             scrollDown();
@@ -312,29 +344,14 @@ public class SchemePage {
         return isDisplayed(livePhotoInstructions);
     }
 
-    /**
-     * Checks that at least one joined scheme card is visible under My Schemes.
-     */
     public boolean areJoinedSchemesDisplayed() {
-        List<WebElement> joined = wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(joinedSchemeCards)
-        );
-        return !joined.isEmpty();
+        return !waitUtils.waitForAllVisible(joinedSchemeCards).isEmpty();
     }
 
-    /**
-     * Selects the first joined scheme card under My Schemes.
-     */
     public void selectFirstJoinedScheme() {
-        List<WebElement> joined = wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(joinedSchemeCards)
-        );
-        joined.get(0).click();
+        waitUtils.waitForAllVisible(joinedSchemeCards).get(0).click();
     }
 
-    /**
-     * Verifies that navigating into a joined scheme displays its details screen.
-     */
     public boolean isJoinedSchemeDetailsDisplayed() {
         By detailsView = AppiumBy.xpath("//android.widget.ScrollView | //android.view.View[@content-desc]");
         return isDisplayed(detailsView);
@@ -344,20 +361,124 @@ public class SchemePage {
         return isDisplayed(applicantPhotoHeading);
     }
 
+    /**
+     * Waits for live face detection ("Face OK") and taps the shutter button up to 3 times,
+     * returning true only once Face OK disappears (indicating photo capture).
+     */
+    public boolean captureLivePhotoWhenFaceOk() {
+        String implicitWait = ConfigReader.getProperty("implicit.wait");
+        long seconds = (implicitWait != null && !implicitWait.isBlank())
+                ? Long.parseLong(implicitWait.trim()) : 10L;
+
+        try {
+            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+
+            long faceWaitEnd = System.currentTimeMillis() + 15000;
+            while (System.currentTimeMillis() < faceWaitEnd) {
+                if (!driver.findElements(faceOkIndicator).isEmpty()) {
+                    break;
+                }
+                Thread.sleep(300);
+            }
+
+            if (driver.findElements(faceOkIndicator).isEmpty()) {
+                return false;
+            }
+
+            var size = driver.manage().window().getSize();
+            int shutterX = size.getWidth() / 2;
+            int shutterY = (int) (size.getHeight() * 0.675);
+
+            for (int attempt = 1; attempt <= 3; attempt++) {
+                tapAt(shutterX, shutterY);
+
+                long captureWaitEnd = System.currentTimeMillis() + 5000;
+                while (System.currentTimeMillis() < captureWaitEnd) {
+                    if (driver.findElements(faceOkIndicator).isEmpty()) {
+                        // Allow the captured photo upload/crop spinner to finish before clicking Next
+                        Thread.sleep(3000);
+                        return true;
+                    }
+                    Thread.sleep(300);
+                }
+            }
+
+            return false;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        } finally {
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(seconds));
+        }
+    }
+
+    public boolean isSwipeToPayDisplayed() {
+        return isDisplayed(swipeToPaySlider);
+    }
+
+    public void clickNextOnApplicantPhoto() {
+        String implicitWait = ConfigReader.getProperty("implicit.wait");
+        long seconds = (implicitWait != null && !implicitWait.isBlank())
+                ? Long.parseLong(implicitWait.trim()) : 10L;
+        try {
+            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+            for (int attempt = 0; attempt < 6; attempt++) {
+                if (!driver.findElements(paymentAmountScreen).isEmpty()) {
+                    return;
+                }
+                if (!driver.findElements(nextButton).isEmpty()) {
+                    driver.findElement(nextButton).click();
+                }
+                try {
+                    waitUtils.waitForVisibility(paymentAmountScreen, 3);
+                    return;
+                } catch (Exception ignored) {
+                    // Photo upload/crop spinner may still be running; retry Next
+                }
+            }
+        } finally {
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(seconds));
+        }
+    }
+
     public boolean isEnterAmountScreenDisplayed() {
         return isDisplayed(enterAmountHeading);
     }
 
+    public boolean isSetAmountScreenDisplayed() {
+        return isDisplayed(setAmountHeading);
+    }
+
+    public boolean isPaymentAmountScreenDisplayed() {
+        return isDisplayed(paymentAmountScreen);
+    }
+
     /**
-     * Enters the scheme investment amount on the Enter Amount screen.
+     * Proceeds from the One-Time Payment intro screen to Select Applicant.
      */
-    public void enterAmount(String amount) {
-        WebElement field = wait.until(
-                ExpectedConditions.elementToBeClickable(amountField)
+    public void proceedFromOneTimeIntro() {
+        String implicitWait = ConfigReader.getProperty("implicit.wait");
+        long seconds = (implicitWait != null && !implicitWait.isBlank())
+                ? Long.parseLong(implicitWait.trim()) : 10L;
+        try {
+            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+            if (!driver.findElements(joinSchemeButton).isEmpty()) {
+                driver.findElement(joinSchemeButton).click();
+                return;
+            }
+        } finally {
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(seconds));
+        }
+
+        // Fallback: tap the bottom-most ImageView action button below Terms & Conditions
+        List<WebElement> images = waitUtils.waitForAllVisible(
+                AppiumBy.className("android.widget.ImageView")
         );
-        field.click();
-        field.clear();
-        field.sendKeys(amount);
+        images.get(images.size() - 1).click();
+    }
+
+    public void enterAmount(String amount) {
+        type(amountField, amount);
     }
 
     public void clickSetTarget() {
@@ -369,9 +490,8 @@ public class SchemePage {
     }
 
     public void enterTargetWeight(String grams) {
-        WebElement field = wait.until(
-                ExpectedConditions.elementToBeClickable(amountField)
-        );
+        // Do not call hideKeyboardSafely() here: Android Back dismisses the Set Target popup
+        WebElement field = waitUtils.waitForClickable(amountField);
         field.click();
         field.clear();
         field.sendKeys(grams);
@@ -379,19 +499,29 @@ public class SchemePage {
 
     public void clickSetTargetConfirm() {
         click(setTargetConfirmButton);
+        try {
+            // Let the Set Target modal close, then dismiss the numeric keyboard if still open
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        hideKeyboardSafely();
     }
 
     public void acceptTermsAndConditions() {
-        click(termsCheckbox);
+        if (driver.findElements(termsCheckbox).isEmpty()) {
+            scrollDown();
+        }
+        WebElement checkbox = waitUtils.waitForVisibility(termsCheckbox);
+        // Only click if Swipe To Pay is not already enabled/visible
+        if (driver.findElements(swipeToPaySlider).isEmpty()
+                && !"true".equalsIgnoreCase(checkbox.getAttribute("checked"))) {
+            checkbox.click();
+        }
     }
 
-    /**
-     * Swipes the "Swipe To Pay" slider from left to right.
-     */
     public void swipeToPay() {
-        WebElement slider = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(swipeToPaySlider)
-        );
+        WebElement slider = waitUtils.waitForVisibility(swipeToPaySlider);
         Rectangle rect = slider.getRect();
         int startX = rect.getX() + (int) (rect.getWidth() * 0.15);
         int endX = rect.getX() + (int) (rect.getWidth() * 0.90);
