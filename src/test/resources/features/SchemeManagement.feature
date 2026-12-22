@@ -112,7 +112,6 @@ Feature: KPJ Mobile Application - Scheme Management
     And the user clicks Next on the applicant photo screen
     Then the Enter Amount screen should be displayed
     When the user enters a valid scheme amount
-    And the user configures the optional target
     And the user accepts the Terms and Conditions
     Then the Swipe To Pay option should be displayed
 
@@ -126,7 +125,7 @@ Feature: KPJ Mobile Application - Scheme Management
     Then the Applicant Photo screen should be displayed
     When the user completes the authorized live photo verification
     And the user clicks Next on the applicant photo screen
-    Then the Set Amount screen should be displayed
+    Then the payment amount screen should be displayed
     When the user enters a valid one-time scheme amount
     Then the Swipe To Pay option should be displayed
 
@@ -157,7 +156,6 @@ Feature: KPJ Mobile Application - Scheme Management
     And the user clicks Next on the applicant photo screen
     Then the Enter Amount screen should be displayed
     When the user enters a valid scheme amount
-    And the user configures the optional target
     And the user accepts the Terms and Conditions
     Then the Swipe To Pay option should be displayed
 
@@ -171,7 +169,7 @@ Feature: KPJ Mobile Application - Scheme Management
     Then the Applicant Photo screen should be displayed
     When the user completes the authorized live photo verification
     And the user clicks Next on the applicant photo screen
-    Then the Set Amount screen should be displayed
+    Then the payment amount screen should be displayed
     When the user enters a valid one-time scheme amount
     Then the Swipe To Pay option should be displayed
 

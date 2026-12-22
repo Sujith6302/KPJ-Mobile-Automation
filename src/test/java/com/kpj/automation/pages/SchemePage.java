@@ -361,10 +361,6 @@ public class SchemePage extends BasePage {
         return isDisplayed(applicantPhotoHeading);
     }
 
-    /**
-     * Waits for live face detection ("Face OK") and taps the shutter button up to 3 times,
-     * returning true only once Face OK disappears (indicating photo capture).
-     */
     public boolean captureLivePhotoWhenFaceOk() {
         String implicitWait = ConfigReader.getProperty("implicit.wait");
         long seconds = (implicitWait != null && !implicitWait.isBlank())
