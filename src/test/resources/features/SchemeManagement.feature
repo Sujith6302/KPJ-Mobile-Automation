@@ -205,3 +205,25 @@ Feature: KPJ Mobile Application - Scheme Management
     When the user opens the My Schemes tab
     And the user selects an already joined scheme
     Then the joined scheme details should be displayed
+
+  # Razorpay Payment (Test / Sandbox Environment Only)
+
+  @PaymentSuccess
+  Scenario: Verify successful Razorpay payment
+    When the user completes the Gold Flexible Monthly scheme joining flow
+    And the user accepts the Terms and Conditions
+    And the user clicks Swipe To Pay
+    Then the Razorpay checkout screen should be displayed
+    When the user completes payment using successful test credentials
+    Then the payment success screen should be displayed
+    And the scheme joining should be confirmed
+
+  @PaymentFailure
+  Scenario: Verify failed Razorpay payment
+    When the user completes the Gold Flexible Monthly scheme joining flow
+    And the user accepts the Terms and Conditions
+    And the user clicks Swipe To Pay
+    Then the Razorpay checkout screen should be displayed
+    When the user completes payment using failure test credentials
+    Then the payment failure message should be displayed
+    And the user should be able to retry the payment

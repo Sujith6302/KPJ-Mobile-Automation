@@ -3,6 +3,7 @@ package com.kpj.automation.stepdefinitions;
 import com.kpj.automation.driver.DriverFactory;
 import com.kpj.automation.pages.SchemePage;
 import com.kpj.automation.utils.ConfigReader;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
@@ -505,5 +506,61 @@ public class SchemeStepDefinitions {
     @When("the user selects a Silver Fixed Monthly scheme")
     public void selectASilverFixedMonthlyScheme() {
         selectSilverFixedMonthly();
+    }
+
+    // --- Razorpay Payment Flow (Sandbox / Test Environment) ---
+
+    @When("the user completes the Gold Flexible Monthly scheme joining flow")
+    public void completeGoldFlexibleMonthlyJoiningFlow() {
+        selectAGoldFlexibleMonthlyScheme();
+        clickJoinScheme();
+        selectAnApplicant();
+        completeApplicationForm();
+        clickNextOnApplicationForm();
+        verifyApplicantPhotoScreen();
+        completeAuthorizedLivePhotoVerification();
+        clickNextOnApplicantPhotoScreen();
+        verifyEnterAmountScreen();
+        enterValidSchemeAmount();
+    }
+
+    @When("the user clicks Swipe To Pay")
+    public void clickSwipeToPay() {
+        getSchemePage().swipeToPay();
+    }
+
+    @Then("the Razorpay checkout screen should be displayed")
+    public void verifyRazorpayCheckoutScreen() {
+        throw new PendingException("Inspect Razorpay checkout UI before adding locator");
+    }
+
+    @When("the user completes payment using successful test credentials")
+    public void completePaymentWithSuccessCredentials() {
+        throw new PendingException("Inspect Razorpay checkout UI before automating sandbox success flow");
+    }
+
+    @Then("the payment success screen should be displayed")
+    public void verifyPaymentSuccessScreen() {
+        throw new PendingException("Inspect post-payment success screen before adding locator");
+    }
+
+    @Then("the scheme joining should be confirmed")
+    public void verifySchemeJoiningConfirmed() {
+        throw new PendingException("Inspect scheme joining confirmation screen before adding locator");
+    }
+
+    @When("the user completes payment using failure test credentials")
+    public void completePaymentWithFailureCredentials() {
+        throw new PendingException("Inspect Razorpay checkout UI before automating sandbox failure flow");
+    }
+
+    @Then("the payment failure message should be displayed")
+    public void verifyPaymentFailureMessage() {
+        throw new PendingException("Inspect post-payment failure screen before adding locator");
+    }
+
+    @Then("the user should be able to retry the payment")
+    public void verifyPaymentRetryOption() {
+        throw new PendingException("Inspect retry payment control before adding locator");
     }
 }
